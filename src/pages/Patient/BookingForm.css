@@ -1,0 +1,169 @@
+/* Booking Form Styles */
+
+.booking-form-page {
+  min-height: 100vh;
+  padding: var(--spacing-3xl) 0;
+  background: linear-gradient(135deg, var(--surface-primary) 0%, var(--gray-900) 100%);
+}
+
+.booking-loading {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-lg);
+  color: var(--text-secondary);
+}
+
+.booking-container {
+  max-width: 600px;
+  margin: 0 auto;
+  background: var(--surface-secondary);
+  border: 1px solid var(--gray-800);
+  border-radius: var(--radius-2xl);
+  padding: var(--spacing-3xl);
+  box-shadow: var(--shadow-2xl);
+}
+
+.booking-header {
+  margin-bottom: var(--spacing-2xl);
+  position: relative;
+}
+
+.back-button {
+  background: none;
+  border: none;
+  color: var(--primary-400);
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0;
+  margin-bottom: var(--spacing-md);
+  transition: transform var(--transition-base);
+}
+
+.back-button:hover {
+  transform: translateX(-4px);
+}
+
+.booking-header h1 {
+  font-size: 2rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  margin: 0 0 var(--spacing-xs);
+  background: linear-gradient(135deg, var(--primary-400) 0%, var(--accent-400) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.booking-header p {
+  font-size: 1rem;
+  color: var(--text-secondary);
+}
+
+.booking-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xl);
+}
+
+/* Radio Group for Pickup Type */
+.radio-group {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--spacing-md);
+  margin-top: var(--spacing-xs);
+}
+
+.radio-label {
+  cursor: pointer;
+  position: relative;
+  background: var(--surface-elevated);
+  border: 2px solid var(--gray-700);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-lg);
+  transition: all var(--transition-base);
+}
+
+.radio-label:hover {
+  border-color: var(--gray-600);
+  background: var(--gray-800);
+}
+
+.radio-label.active {
+  border-color: var(--primary-500);
+  background: rgba(14, 165, 233, 0.05);
+  box-shadow: 0 0 0 1px var(--primary-500);
+}
+
+.radio-input {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.radio-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--spacing-sm);
+}
+
+.radio-icon {
+  font-size: 2rem;
+}
+
+.radio-text strong {
+  display: block;
+  font-size: 1rem;
+  color: var(--text-primary);
+  margin-bottom: 2px;
+}
+
+.radio-text p {
+  font-size: 0.75rem;
+  color: var(--text-tertiary);
+  margin: 0;
+}
+
+/* Booking Summary */
+.booking-summary {
+  background: var(--surface-elevated);
+  border: 1px solid var(--gray-700);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-lg);
+  margin-top: var(--spacing-md);
+}
+
+.booking-summary h3 {
+  font-size: 0.875rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-tertiary);
+  margin: 0 0 var(--spacing-md);
+}
+
+.summary-item {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.9375rem;
+  margin-bottom: var(--spacing-xs);
+}
+
+.summary-item span {
+  color: var(--text-secondary);
+}
+
+.summary-item strong {
+  color: var(--text-primary);
+}
+
+@media (max-width: 500px) {
+  .radio-group {
+    grid-template-columns: 1fr;
+  }
+}
