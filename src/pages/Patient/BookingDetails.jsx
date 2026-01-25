@@ -3,7 +3,11 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../../store';
 import apiService from '../../services/api.service';
 import { BOOKING_STATUS } from '../../config/api.config';
+import { useWebSocket } from '../../hooks/useWebSocket';
+import LiveTracking from '../../components/LiveTracking';
+import GuardianLocationSharing from '../../components/GuardianLocationSharing';
 import './BookingDetails.css';
+
 
 /**
  * Booking Details Component
@@ -18,17 +22,25 @@ const BookingDetails = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
+  // useWebSocket hook for real-time status updates
+  const { joinBooking } = useWebSocket('booking_status_updated', (message) => {
+    console.log('🔔 Booking status updated via WS:', message.status);
+    setBooking(message.booking);
+  }, []);
+
+  // Also listen for acceptance specifically
+  useWebSocket('booking_accepted', (message) => {
+    if (message.booking.id === id) {
+      console.log('🎉 Your booking was accepted!');
+      setBooking(message.booking);
+    }
+  }, [id]);
+
   useEffect(() => {
     fetchBooking();
-    // Poll for updates every 30 seconds if status is REQUESTED or ACCEPTED
-    const interval = setInterval(() => {
-      if (booking && [BOOKING_STATUS.REQUESTED, BOOKING_STATUS.ACCEPTED].includes(booking.status)) {
-        fetchBooking();
-      }
-    }, 30000);
-    
-    return () => clearInterval(interval);
-  }, [id]);
+    joinBooking(id);
+  }, [id, joinBooking]);
+
 
   const fetchBooking = async () => {
     try {
@@ -223,6 +235,45 @@ const BookingDetails = () => {
             </section>
           </div>
         </div>
+
+        {/* Live Tracking Section - Only show for HOME pickup with guardian assigned */}
+        {booking.pickupType === 'HOME' && booking.pickupLat && booking.pickupLng && (
+          <>
+            {isPatient && booking.guardian && ['ACCEPTED', 'IN_PROGRESS'].includes(booking.status) && (
+              <div className="tracking-section fade-in" style={{ animationDelay: '0.2s', marginTop: '2rem' }}>
+                <h2 style={{ marginBottom: '1rem', paddingLeft: '0.5rem', borderLeft: '4px solid var(--primary-500)', color: 'var(--text-primary)' }}>
+                  Live Guardian Tracking
+                </h2>
+                <LiveTracking
+                  bookingId={id}
+                  patientLocation={{
+                    lat: booking.pickupLat,
+                    lng: booking.pickupLng,
+                  }}
+                  guardianInfo={{
+                    name: booking.guardian.user.fullName,
+                    mobile: booking.guardian.user.mobile,
+                  }}
+                />
+              </div>
+            )}
+
+            {!isPatient && ['ACCEPTED', 'IN_PROGRESS'].includes(booking.status) && (
+              <div className="tracking-section fade-in" style={{ animationDelay: '0.2s', marginTop: '2rem' }}>
+                <h2 style={{ marginBottom: '1rem', paddingLeft: '0.5rem', borderLeft: '4px solid var(--primary-500)', color: 'var(--text-primary)' }}>
+                  Location Sharing
+                </h2>
+                <GuardianLocationSharing
+                  bookingId={id}
+                  patientLocation={{
+                    lat: booking.pickupLat,
+                    lng: booking.pickupLng,
+                  }}
+                />
+              </div>
+            )}
+          </>
+        )}
       </div>
     </div>
   );
