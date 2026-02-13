@@ -256,6 +256,42 @@
   color: var(--text-tertiary);
 }
 
+.clickable {
+  cursor: pointer;
+  transition: color 0.2s;
+}
+
+.clickable:hover {
+  color: var(--primary-400);
+}
+
+.clickable span {
+  font-size: 0.75rem;
+  color: var(--primary-500);
+  font-weight: 500;
+  margin-left: var(--spacing-sm);
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.clickable:hover span {
+  opacity: 1;
+}
+
+.dashboard-location-sharing {
+  margin: var(--spacing-lg) 0;
+  border-top: 1px solid var(--gray-800);
+  border-bottom: 1px solid var(--gray-800);
+  padding: var(--spacing-md) 0;
+}
+
+.dashboard-location-sharing .location-sharing {
+  margin: 0;
+  padding: var(--spacing-md);
+  background: transparent;
+  border: none;
+}
+
 @media (max-width: 640px) {
   .work-header {
     flex-direction: column;

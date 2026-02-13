@@ -15,6 +15,8 @@ const BookingForm = () => {
   const { addBooking } = useBookingStore();
   
   const [hospitals, setHospitals] = useState([]);
+  const [savedAddresses, setSavedAddresses] = useState([]);
+  const [selectedAddressId, setSelectedAddressId] = useState('');
   const [loading, setLoading] = useState(false);
   const [fetchingHospitals, setFetchingHospitals] = useState(true);
   const [error, setError] = useState('');
@@ -25,10 +27,13 @@ const BookingForm = () => {
     scheduledAt: '',
     notes: '',
     pickupAddress: '',
+    pickupLat: null,
+    pickupLng: null,
   });
 
   useEffect(() => {
     loadHospitals();
+    loadAddresses();
     
     // Set default date to tomorrow at 10 AM
     const tomorrow = new Date();
@@ -63,9 +68,54 @@ const BookingForm = () => {
     }
   };
 
+  const loadAddresses = async () => {
+    try {
+      const data = await apiService.address.getAll();
+      setSavedAddresses(data.addresses || []);
+      
+      // Auto-select default address if exists
+      const defaultAddr = data.addresses.find(a => a.isDefault);
+      if (defaultAddr) {
+        setSelectedAddressId(defaultAddr.id);
+        setFormData(prev => ({
+          ...prev,
+          pickupLat: defaultAddr.latitude,
+          pickupLng: defaultAddr.longitude,
+          pickupAddress: defaultAddr.addressLine,
+        }));
+      }
+    } catch (err) {
+      console.error('Failed to load addresses:', err);
+    }
+  };
+
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const handleAddressSelect = (e) => {
+    const addressId = e.target.value;
+    setSelectedAddressId(addressId);
+    
+    if (addressId) {
+      const selectedAddress = savedAddresses.find(a => a.id === addressId);
+      if (selectedAddress) {
+        setFormData(prev => ({
+          ...prev,
+          pickupLat: selectedAddress.latitude,
+          pickupLng: selectedAddress.longitude,
+          pickupAddress: selectedAddress.addressLine,
+        }));
+      }
+    } else {
+      setFormData(prev => ({
+        ...prev,
+        pickupLat: null,
+        pickupLng: null,
+        pickupAddress: '',
+      }));
+    }
   };
 
   const handleSubmit = async (e) => {
@@ -77,13 +127,31 @@ const BookingForm = () => {
       return;
     }
 
+    // Validate home pickup has location
+    if (formData.pickupType === PICKUP_TYPE.HOME && (!formData.pickupLat || !formData.pickupLng)) {
+      setError('Please select a pickup address from your saved addresses');
+      return;
+    }
+
     setLoading(true);
 
     try {
-      const response = await apiService.booking.create({
-        ...formData,
+      // Prepare payload based on pickup type
+      const payload = {
+        hospitalId: formData.hospitalId,
+        pickupType: formData.pickupType,
         scheduledAt: new Date(formData.scheduledAt).toISOString(),
-      });
+        notes: formData.notes,
+      };
+
+      // Only include location fields if pickup type is HOME
+      if (formData.pickupType === PICKUP_TYPE.HOME) {
+        payload.pickupLat = formData.pickupLat;
+        payload.pickupLng = formData.pickupLng;
+        payload.pickupAddress = formData.pickupAddress;
+      }
+
+      const response = await apiService.booking.create(payload);
 
       addBooking(response.booking);
       
@@ -92,7 +160,8 @@ const BookingForm = () => {
         state: { message: 'Booking request created successfully!' } 
       });
     } catch (err) {
-      setError(err.response?.data?.error || 'Failed to create booking. Please try again.');
+      console.error('Booking creation error:', err);
+      setError(err.response?.data?.error || err.response?.data?.details?.fieldErrors || 'Failed to create booking. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -186,20 +255,52 @@ const BookingForm = () => {
               </div>
             </div>
 
+
             {formData.pickupType === PICKUP_TYPE.HOME && (
-              <div className="form-group slide-down">
-                <label htmlFor="pickupAddress" className="form-label">Pickup Address</label>
-                <textarea
-                  id="pickupAddress"
-                  name="pickupAddress"
-                  className="form-input"
-                  placeholder="Street name, landmark, etc."
-                  value={formData.pickupAddress}
-                  onChange={handleChange}
-                  required={formData.pickupType === PICKUP_TYPE.HOME}
-                  disabled={loading}
-                  rows="3"
-                ></textarea>
+              <div className="form-group">
+                <label className="form-label">Select Pickup Address</label>
+                
+                {savedAddresses.length > 0 ? (
+                  <select
+                    className="form-input select-address"
+                    value={selectedAddressId}
+                    onChange={handleAddressSelect}
+                    required
+                  >
+                    <option value="">Choose a saved address...</option>
+                    {savedAddresses.map(addr => {
+                      const displayText = `${addr.label} - ${addr.addressLine}`;
+                      const truncatedText = displayText.length > 20 
+                        ? displayText.substring(0, 17) + '...' 
+                        : displayText;
+                      
+                      return (
+                        <option key={addr.id} value={addr.id}>
+                          {truncatedText}
+                        </option>
+                      );
+                    })}
+                  </select>
+                ) : (
+                  <p className="text-muted" style={{ marginBottom: '1rem' }}>
+                    You don't have any saved addresses yet.
+                  </p>
+                )}
+
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-full"
+                  onClick={() => navigate('/patient/addresses')}
+                  style={{ marginTop: '1rem' }}
+                >
+                  📍 Manage My Addresses
+                </button>
+
+                {selectedAddressId && (
+                  <div className="address-preview">
+                    <strong>Selected:</strong> {formData.pickupAddress}
+                  </div>
+                )}
               </div>
             )}
 

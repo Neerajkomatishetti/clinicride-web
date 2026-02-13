@@ -251,6 +251,56 @@ export const apiService = {
       return response.data;
     },
   },
+
+  /**
+   * Address APIs (Patient only)
+   */
+  address: {
+    /**
+     * Get all saved addresses
+     * @returns {Promise<{addresses: Array}>}
+     */
+    getAll: async () => {
+      const response = await apiClient.get('/address');
+      return response.data;
+    },
+
+    /**
+     * Create new address
+     * @param {Object} data
+     * @param {string} data.label - Address label (e.g., "Home", "Work")
+     * @param {string} data.addressLine - Full address
+     * @param {number} data.latitude - Latitude
+     * @param {number} data.longitude - Longitude
+     * @param {boolean} [data.isDefault] - Set as default address
+     * @returns {Promise<{address: Object}>}
+     */
+    create: async (data) => {
+      const response = await apiClient.post('/address', data);
+      return response.data;
+    },
+
+    /**
+     * Update existing address
+     * @param {string} id - Address UUID
+     * @param {Object} data - Partial address data to update
+     * @returns {Promise<{address: Object}>}
+     */
+    update: async (id, data) => {
+      const response = await apiClient.patch(`/address/${id}`, data);
+      return response.data;
+    },
+
+    /**
+     * Delete address
+     * @param {string} id - Address UUID
+     * @returns {Promise<{message: string}>}
+     */
+    delete: async (id) => {
+      const response = await apiClient.delete(`/address/${id}`);
+      return response.data;
+    },
+  },
 };
 
 export default apiService;

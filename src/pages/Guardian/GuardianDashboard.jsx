@@ -3,7 +3,10 @@ import { useNavigate } from 'react-router-dom';
 import { useAuthStore, useBookingStore } from '../../store';
 import apiService from '../../services/api.service';
 import { BOOKING_STATUS } from '../../config/api.config';
+import { useWebSocket } from '../../hooks/useWebSocket';
+import GuardianLocationSharing from '../../components/GuardianLocationSharing';
 import './GuardianDashboard.css';
+
 
 /**
  * Guardian Dashboard Component
@@ -27,6 +30,27 @@ const GuardianDashboard = () => {
   useEffect(() => {
     fetchData();
   }, []);
+
+  // useWebSocket hook for real-time updates
+  const { joinBooking } = useWebSocket('booking_status_updated', (message) => {
+    console.log('🔔 Active booking status updated:', message.status);
+    updateBooking(message.booking.id, message.booking);
+  }, [updateBooking]);
+
+  useWebSocket('new_booking_request', (message) => {
+    console.log('📬 New booking request available!');
+    fetchData(); 
+  }, []);
+
+  useEffect(() => {
+    const currentActive = bookings.find(
+      b => [BOOKING_STATUS.ACCEPTED, BOOKING_STATUS.IN_PROGRESS].includes(b.status)
+    );
+    if (currentActive) {
+      joinBooking(currentActive.id);
+    }
+  }, [bookings, joinBooking]);
+
 
   const fetchData = async () => {
     try {
@@ -153,7 +177,9 @@ const GuardianDashboard = () => {
                       {activeBooking.patient.user.fullName.charAt(0)}
                     </div>
                     <div>
-                      <h3>{activeBooking.patient.user.fullName}</h3>
+                      <h3 className="clickable" onClick={() => navigate(`/guardian/booking/${activeBooking.id}`)}>
+                        {activeBooking.patient.user.fullName} <span>(View Details →)</span>
+                      </h3>
                       <p>{activeBooking.hospital.name}</p>
                     </div>
                   </div>
@@ -172,6 +198,18 @@ const GuardianDashboard = () => {
                     <strong>{formatDate(activeBooking.scheduledAt)}</strong>
                   </div>
                 </div>
+
+                {activeBooking.pickupType === 'HOME' && (
+                  <div className="dashboard-location-sharing">
+                    <GuardianLocationSharing 
+                      bookingId={activeBooking.id}
+                      patientLocation={{
+                        lat: activeBooking.pickupLat,
+                        lng: activeBooking.pickupLng
+                      }}
+                    />
+                  </div>
+                )}
 
                 <div className="work-actions">
                   <a href={`tel:${activeBooking.patient.user.mobile}`} className="btn btn-secondary">

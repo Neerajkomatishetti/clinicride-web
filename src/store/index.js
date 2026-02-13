@@ -12,28 +12,23 @@ export const useAuthStore = create(
       // State
       user: null,
       profile: null,
+      token: localStorage.getItem('token'), // Initial token from storage
       isAuthenticated: false,
       isLoading: false,
       error: null,
 
       // Actions
-      /**
-       * Set user and profile data
-       * @param {Object} userData - User object from API
-       * @param {Object} profileData - Profile object from API
-       */
-      setUser: (userData, profileData = null) => {
+      setUser: (userData, profileData = null, token = null) => {
+        const finalToken = token || localStorage.getItem('token');
         set({
           user: userData,
           profile: profileData,
+          token: finalToken,
           isAuthenticated: true,
           error: null,
         });
       },
 
-      /**
-       * Fetch current user profile
-       */
       fetchUser: async () => {
         set({ isLoading: true, error: null });
         try {
@@ -41,6 +36,7 @@ export const useAuthStore = create(
           set({
             user: data.user,
             profile: data.profile,
+            token: data.token || localStorage.getItem('token'),
             isAuthenticated: true,
             isLoading: false,
           });
@@ -70,6 +66,7 @@ export const useAuthStore = create(
         set({
           user: null,
           profile: null,
+          token: null,
           isAuthenticated: false,
           error: null,
         });
@@ -79,12 +76,15 @@ export const useAuthStore = create(
        * Clear error
        */
       clearError: () => set({ error: null }),
+
+
     }),
     {
-      name: 'auth-storage',
+      name: 'clinicride-auth-v1',
       partialize: (state) => ({
         user: state.user,
         profile: state.profile,
+        token: state.token,
         isAuthenticated: state.isAuthenticated,
       }),
     }

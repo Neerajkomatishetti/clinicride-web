@@ -24,7 +24,11 @@ const GoogleCallback = () => {
       // We need to fetch the user profile
       const data = await apiService.profile.getMe();
       
-      setUser(data.user, data.profile);
+      if (data.token) {
+        localStorage.setItem('token', data.token);
+      }
+      
+      setUser(data.user, data.profile, data.token);
       setStatus('success');
 
       // Redirect based on role

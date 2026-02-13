@@ -1,6 +1,9 @@
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useAuthStore } from './store';
+import { useEffect } from 'react';
+import wsManager from './services/ws-manager';
+
 
 // Pages
 import LandingPage from './pages/LandingPage/LandingPage';
@@ -11,6 +14,7 @@ import PatientDashboard from './pages/Patient/PatientDashboard';
 import PatientProfileSetup from './pages/Patient/ProfileSetup';
 import BookingForm from './pages/Patient/BookingForm';
 import BookingDetails from './pages/Patient/BookingDetails';
+import AddressesPage from './pages/Patient/AddressesPage';
 // Guardian Pages
 import GuardianDashboard from './pages/Guardian/GuardianDashboard';
 import GuardianProfileSetup from './pages/Guardian/ProfileSetup';
@@ -50,6 +54,16 @@ const ProtectedRoute = ({ children, requiredRole }) => {
  * Main App Component
  */
 function App() {
+  const { isAuthenticated, token } = useAuthStore();
+
+  useEffect(() => {
+    if (isAuthenticated && token) {
+      wsManager.init(token);
+    } else {
+      wsManager.disconnect();
+    }
+  }, [isAuthenticated, token]);
+
   return (
     <QueryClientProvider client={queryClient}>
       <Router>
@@ -95,10 +109,26 @@ function App() {
             }
           />
           <Route
+            path="/guardian/booking/:id"
+            element={
+              <ProtectedRoute requiredRole="GUARDIAN">
+                <BookingDetails />
+              </ProtectedRoute>
+            }
+          />
+          <Route
             path="/patient/profile"
             element={
               <ProtectedRoute requiredRole="PATIENT">
                 <Profile />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/patient/addresses"
+            element={
+              <ProtectedRoute requiredRole="PATIENT">
+                <AddressesPage />
               </ProtectedRoute>
             }
           />

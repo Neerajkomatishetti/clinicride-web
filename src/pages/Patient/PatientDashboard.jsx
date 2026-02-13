@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuthStore, useBookingStore } from '../../store';
 import apiService from '../../services/api.service';
 import { BOOKING_STATUS } from '../../config/api.config';
+import { useWebSocket } from '../../hooks/useWebSocket';
 import './PatientDashboard.css';
 
 /**
@@ -16,9 +17,21 @@ const PatientDashboard = () => {
   const [activeBooking, setActiveBooking] = useState(null);
   const [loading, setLoading] = useState(true);
 
+  // Listen for real-time booking updates
+  useWebSocket('booking_accepted', (message) => {
+    console.log('🎉 Real-time notification: Booking accepted!');
+    fetchBookings(); // Refresh list to show assigned guardian
+  }, []);
+
+  useWebSocket('booking_status_updated', (message) => {
+    console.log('🔔 Real-time notification: Booking status changed to', message.status);
+    fetchBookings(); // Refresh list to show updated status
+  }, []);
+
   useEffect(() => {
     fetchBookings();
   }, []);
+
 
   const fetchBookings = async () => {
     try {
@@ -101,6 +114,18 @@ const PatientDashboard = () => {
               <div className="action-content">
                 <h3>Book Personal Guardian</h3>
                 <p>Get assistance for your hospital visit</p>
+              </div>
+              <div className="action-arrow">→</div>
+            </button>
+            
+            <button
+              className="action-card action-card-secondary"
+              onClick={() => navigate('/patient/addresses')}
+            >
+              <div className="action-icon">📍</div>
+              <div className="action-content">
+                <h3>My Addresses</h3>
+                <p>Manage saved pickup locations</p>
               </div>
               <div className="action-arrow">→</div>
             </button>

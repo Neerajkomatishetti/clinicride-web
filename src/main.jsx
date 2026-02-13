@@ -1,4 +1,3 @@
-import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import './index.css';
 import App from './App.jsx';
@@ -8,8 +7,15 @@ if (import.meta.env.DEV) {
   import('./utils/integration-test.js');
 }
 
-createRoot(document.getElementById('root')).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-);
+// Render app
+const rootElement = document.getElementById('root');
+const root = createRoot(rootElement);
+root.render(<App />);
+
+// HMR cleanup - prevent duplicate connections on hot reload
+if (import.meta.hot) {
+  import.meta.hot.dispose(() => {
+    console.log('🔥 HMR: Cleaning up before reload');
+    // Don't disconnect - let the new module reuse the connection
+  });
+}

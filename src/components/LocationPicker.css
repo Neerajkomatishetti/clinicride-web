@@ -1,0 +1,120 @@
+/* Location Picker Styles */
+
+.location-picker {
+  background: var(--surface-secondary);
+  border: 1px solid var(--gray-800);
+  border-radius: var(--radius-xl);
+  padding: var(--spacing-xl);
+  margin: var(--spacing-lg) 0;
+}
+
+.location-picker-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--spacing-lg);
+}
+
+.location-picker-header h3 {
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.map-container {
+  position: relative;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-lg);
+  margin-bottom: var(--spacing-lg);
+}
+
+/* Leaflet overrides */
+.leaflet-container {
+  font-family: inherit;
+}
+
+.leaflet-popup-content-wrapper {
+  background: var(--surface-secondary);
+  color: var(--text-primary);
+  border-radius: var(--radius-md);
+}
+
+.leaflet-popup-tip {
+  background: var(--surface-secondary);
+}
+
+.location-details {
+  padding: var(--spacing-lg);
+  background: var(--surface-elevated);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--gray-700);
+}
+
+.location-coords {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+  padding: var(--spacing-md);
+  background: var(--gray-900);
+  border-radius: var(--radius-md);
+  margin-bottom: var(--spacing-lg);
+}
+
+.coord-label {
+  font-size: 0.875rem;
+  color: var(--text-tertiary);
+  font-weight: 500;
+}
+
+.coord-value {
+  font-size: 0.875rem;
+  color: var(--primary-400);
+  font-family: 'Courier New', monospace;
+  font-weight: 600;
+}
+
+.location-placeholder {
+  text-align: center;
+  padding:1;
+  color: var(--text-secondary);
+}
+
+.placeholder-icon {
+  font-size: 3.5rem;
+  margin-bottom: var(--spacing-md);
+  opacity: 0.5;
+}
+
+.location-placeholder p {
+  margin: var(--spacing-xs) 0;
+}
+
+/* Animation for slide down */
+@keyframes slide-down {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.slide-down {
+  animation: slide-down 0.3s ease-out;
+}
+
+@media (max-width: 640px) {
+  .location-picker-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--spacing-md);
+  }
+
+  .location-picker-header .btn {
+    width: 100%;
+  }
+}
